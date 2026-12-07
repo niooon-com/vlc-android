@@ -151,19 +151,6 @@ class StartActivity : FragmentActivity() {
         val intent = intent
         val action = intent?.action
 
-        // Testing hook: launched as file picker from another app
-        if (Intent.ACTION_GET_CONTENT == action || Intent.ACTION_OPEN_DOCUMENT == action) {
-            val settings = Settings.getInstance(this)
-            val currentVersionNumber = BuildConfig.VLC_VERSION_CODE
-            val savedVersionNumber = settings.getInt(PREF_FIRST_RUN, -1)
-            val firstRun = savedVersionNumber == -1
-            val upgrade = firstRun || savedVersionNumber != currentVersionNumber
-            if (upgrade && (showTvUi() || !firstRun)) settings.putSingle(PREF_FIRST_RUN, currentVersionNumber)
-            startApplication(showTvUi(), firstRun, upgrade, 0)
-            finish()
-            return
-        }
-
         if ((Intent.ACTION_VIEW == action || ACTION_VIEW_ARC == action)
                 && TV_CHANNEL_SCHEME != intent.data?.scheme) {
             startPlaybackFromApp(intent)
@@ -294,7 +281,12 @@ class StartActivity : FragmentActivity() {
         FileUtils.copyLua(applicationContext, upgrade)
         FileUtils.copyHrtfs(applicationContext, upgrade)
         if (AndroidDevices.watchDevices) this.enableStorageMonitoring()
-        finish()
+        // Keep this activity alive when launched as a file picker so the whole
+        // application keeps being treated as the picker target on every screen.
+        // (No actual file selection is returned yet.)
+        if (action != Intent.ACTION_GET_CONTENT && action != Intent.ACTION_OPEN_DOCUMENT) {
+            finish()
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
