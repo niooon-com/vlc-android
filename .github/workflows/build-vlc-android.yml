@@ -44,11 +44,10 @@ jobs:
           echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
           echo "android.ndkFullVersion=28.2.13676358" >> local.properties
 
-      - name: Clone libvlcjni (tested 3.x revision)
+      - name: Verify libvlcjni sources
         run: |
-          git clone --depth 1 --branch libvlcjni-3.x \
-            https://code.videolan.org/videolan/libvlcjni.git libvlcjni
-          echo "libvlcjni HEAD: $(git -C libvlcjni rev-parse HEAD)"
+          test -f libvlcjni/libvlc/build.gradle
+          echo "libvlcjni is vendored and present."
 
       - name: Set up Gradle 9.6.0
         uses: gradle/actions/setup-gradle@v4
